@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ShieldCheck,
@@ -163,16 +164,6 @@ export const Achievements: React.FC = () => {
                             Preview Full Certificate
                           </span>
                         </div>
-
-                        {/* Floating status badge only when verified */}
-                        {cert.status === 'verified' && (
-                          <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-void-950/90 border border-emerald-glow/35 backdrop-blur-md">
-                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-glow" aria-hidden="true" />
-                            <span className="font-mono text-[10px] font-bold text-white tracking-wider uppercase">
-                              Verified
-                            </span>
-                          </div>
-                        )}
                       </button>
                     </div>
 
@@ -213,7 +204,7 @@ export const Achievements: React.FC = () => {
                         <h4 className="text-xl sm:text-2xl font-display font-extrabold text-white tracking-tight">
                           {cert.title}
                         </h4>
-                        <p className="text-xs sm:text-sm text-cyber-silver/85 font-body leading-relaxed mt-1.5">
+                        <p className="text-xs sm:text-sm text-cyber-silver/90 font-body leading-relaxed mt-1.5">
                           {cert.description}
                         </p>
                       </div>
@@ -568,128 +559,137 @@ export const Achievements: React.FC = () => {
         </div>
       </div>
 
-      {/* Accessible Interactive Lightbox Modal for Certificate Preview */}
-      <AnimatePresence>
-        {selectedItem && selectedItem.image && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-void-950/90 backdrop-blur-xl"
-            onClick={closeModal}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="certificate-modal-title"
-          >
-            <motion.div
-              initial={{ scale: 0.94, opacity: 0, y: 15 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.94, opacity: 0, y: 15 }}
-              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="relative max-w-5xl w-full max-h-[92vh] flex flex-col bg-void-900 border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
-              onClick={e => e.stopPropagation()}
-            >
-              {/* Modal Header */}
-              <div className="flex flex-wrap items-center justify-between gap-3 p-4 px-5 sm:px-6 border-b border-white/10 bg-void-950/80">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <ShieldCheck className="w-4 h-4 text-emerald-glow shrink-0" aria-hidden="true" />
-                  <h3
-                    id="certificate-modal-title"
-                    className="font-mono text-xs font-bold text-white uppercase tracking-wider truncate"
-                  >
-                    {selectedItem.title} — {selectedItem.organization}
-                  </h3>
-                  {selectedItem.credentialId && (
-                    <>
-                      <span className="hidden sm:inline text-white/20" aria-hidden="true">|</span>
-                      <span className="hidden sm:inline font-mono text-xs text-cyber-silver shrink-0">
-                        {selectedItem.credentialId}
-                      </span>
-                    </>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  {selectedItem.credentialId && (
-                    <button
-                      type="button"
-                      onClick={() => handleCopyId(selectedItem.credentialId!)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-void-900 border border-white/10 text-xs font-mono text-cyber-silver hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-glow/40"
-                    >
-                      {copiedId === selectedItem.credentialId ? (
+      {/* Accessible Interactive Lightbox Modal rendered in portal above fixed navbar */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {selectedItem && selectedItem.image && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, transition: { duration: 0.18 } }}
+                transition={{ duration: 0.2 }}
+                className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-void-950/90 backdrop-blur-xl"
+                onClick={closeModal}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="certificate-modal-title"
+              >
+                <motion.div
+                  initial={{ scale: 0.95, opacity: 0, y: 14 }}
+                  animate={{
+                    scale: 1,
+                    opacity: 1,
+                    y: 0,
+                    transition: { type: 'spring', damping: 26, stiffness: 320 }
+                  }}
+                  exit={{ scale: 0.96, opacity: 0, y: 10, transition: { duration: 0.16 } }}
+                  className="relative max-w-5xl w-full max-h-[92vh] flex flex-col bg-void-900 border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
+                  onClick={e => e.stopPropagation()}
+                >
+                  {/* Modal Header */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 p-4 px-5 sm:px-6 border-b border-white/10 bg-void-950/80">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <ShieldCheck className="w-4 h-4 text-emerald-glow shrink-0" aria-hidden="true" />
+                      <h3
+                        id="certificate-modal-title"
+                        className="font-mono text-xs font-bold text-white uppercase tracking-wider truncate"
+                      >
+                        {selectedItem.title} — {selectedItem.organization}
+                      </h3>
+                      {selectedItem.credentialId && (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-glow" aria-hidden="true" />
-                          <span className="text-emerald-glow">Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Copy ID</span>
+                          <span className="hidden sm:inline text-white/20" aria-hidden="true">|</span>
+                          <span className="hidden sm:inline font-mono text-xs text-cyber-silver shrink-0">
+                            {selectedItem.credentialId}
+                          </span>
                         </>
                       )}
-                    </button>
-                  )}
+                    </div>
 
-                  {selectedItem.verificationUrl && (
-                    <a
-                      href={selectedItem.verificationUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-glow/10 border border-emerald-glow/30 text-xs font-mono text-emerald-glow hover:bg-emerald-glow/20 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-glow/40"
-                    >
-                      <span>Verify</span>
-                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                    </a>
-                  )}
+                    <div className="flex items-center gap-2 shrink-0">
+                      {selectedItem.credentialId && (
+                        <button
+                          type="button"
+                          onClick={() => handleCopyId(selectedItem.credentialId!)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-void-900 border border-white/10 text-xs font-mono text-cyber-silver hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-glow/40"
+                        >
+                          {copiedId === selectedItem.credentialId ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-emerald-glow" aria-hidden="true" />
+                              <span className="text-emerald-glow">Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Copy ID</span>
+                            </>
+                          )}
+                        </button>
+                      )}
 
-                  <button
-                    ref={closeButtonRef}
-                    type="button"
-                    onClick={closeModal}
-                    className="p-1.5 rounded-lg bg-void-900 border border-white/10 text-cyber-muted hover:text-white hover:border-emerald-glow/40 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-glow/50"
-                    aria-label="Close certificate preview"
-                  >
-                    <X className="w-5 h-5" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
+                      {selectedItem.verificationUrl && (
+                        <a
+                          href={selectedItem.verificationUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-glow/10 border border-emerald-glow/30 text-xs font-mono text-emerald-glow hover:bg-emerald-glow/20 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-glow/40"
+                        >
+                          <span>Verify</span>
+                          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                        </a>
+                      )}
 
-              {/* Modal Image Viewport */}
-              <div className="p-3 sm:p-6 overflow-auto flex items-center justify-center bg-void-950/50">
-                <img
-                  src={selectedItem.image}
-                  alt={`Full resolution ${selectedItem.title} certificate from ${selectedItem.organization}`}
-                  className="max-h-[72vh] w-auto object-contain rounded-lg shadow-2xl border border-white/5"
-                />
-              </div>
+                      <button
+                        ref={closeButtonRef}
+                        type="button"
+                        onClick={closeModal}
+                        className="p-1.5 rounded-lg bg-void-900 border border-white/10 text-cyber-muted hover:text-white hover:border-emerald-glow/40 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-glow/50"
+                        aria-label="Close certificate preview"
+                      >
+                        <X className="w-5 h-5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
 
-              {/* Modal Footer */}
-              <div className="p-3 px-5 sm:px-6 border-t border-white/10 bg-void-950/80 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-cyber-muted">
-                <span>
-                  {selectedItem.issueDate && selectedItem.validUntil
-                    ? `Issued ${selectedItem.issueDate} · Valid until ${selectedItem.validUntil}`
-                    : `Issued by ${selectedItem.organization}`}
-                  {selectedItem.verifiedDate ? ` · Verified ${selectedItem.verifiedDate}` : ''}
-                </span>
-                <div className="flex items-center gap-3">
-                  {selectedItem.verificationUrl && (
-                    <a
-                      href={selectedItem.verificationUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="sm:hidden text-emerald-glow hover:underline inline-flex items-center gap-1"
-                    >
-                      <span>Verify Certificate</span>
-                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                    </a>
-                  )}
-                  <span className="hidden sm:inline">Press Esc or click backdrop to close</span>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
+                  {/* Modal Image Viewport */}
+                  <div className="p-3 sm:p-6 overflow-auto flex items-center justify-center bg-void-950/50">
+                    <img
+                      src={selectedItem.image}
+                      alt={`Full resolution ${selectedItem.title} certificate from ${selectedItem.organization}`}
+                      className="max-h-[72vh] w-auto object-contain rounded-lg shadow-2xl border border-white/5"
+                    />
+                  </div>
+
+                  {/* Modal Footer */}
+                  <div className="p-3 px-5 sm:px-6 border-t border-white/10 bg-void-950/80 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-cyber-muted">
+                    <span>
+                      {selectedItem.issueDate && selectedItem.validUntil
+                        ? `Issued ${selectedItem.issueDate} · Valid until ${selectedItem.validUntil}`
+                        : `Issued by ${selectedItem.organization}`}
+                      {selectedItem.verifiedDate ? ` · Verified ${selectedItem.verifiedDate}` : ''}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      {selectedItem.verificationUrl && (
+                        <a
+                          href={selectedItem.verificationUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="sm:hidden text-emerald-glow hover:underline inline-flex items-center gap-1"
+                        >
+                          <span>Verify Certificate</span>
+                          <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        </a>
+                      )}
+                      <span className="hidden sm:inline">Press Esc or click backdrop to close</span>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </section>
   );
 };
