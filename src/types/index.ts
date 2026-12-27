@@ -32,6 +32,11 @@ export interface AchievementItem {
   statusLabel: string;
   achievementTitle?: string;
   credentialId?: string;
+  issueDate?: string;
+  validUntil?: string;
+  verificationUrl?: string;
+  verifiedDate?: string;
+  courseLevel?: string;
   citation?: string;
   signatory?: {
     name: string;
